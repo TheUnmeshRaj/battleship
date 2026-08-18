@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#070d19">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Battleship Tactics - 2P & 3P</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="brand-title">
+            <span>RADAR BATTLESHIP</span>
+            <span id="mode-badge" class="badge-3p">3-PLAYER</span>
+        </div>
+        <div class="header-actions">
+            <button id="sound-toggle-btn" class="btn-icon" title="Toggle Sound">SOUND</button>
+            <button id="restart-btn" class="btn-icon" title="Restart Game">RESET</button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main>
+        <!-- Persistent Player Status Header -->
+        <section class="players-status-bar">
+            <div id="player-card-0" class="player-card p1 active">
+                <div class="player-avatar">P1</div>
+                <div class="player-name">Player 1</div>
+                <div class="player-health">
+                    <div class="player-health-fill"></div>
+                </div>
+                <div class="player-score">Score: 0 | HP: 100%</div>
+            </div>
+            <div id="player-card-1" class="player-card p2">
+                <div class="player-avatar">P2</div>
+                <div class="player-name">Player 2</div>
+                <div class="player-health">
+                    <div class="player-health-fill"></div>
+                </div>
+                <div class="player-score">Score: 0 | HP: 100%</div>
+            </div>
+            <div id="player-card-2" class="player-card p3">
+                <div class="player-avatar">P3</div>
+                <div class="player-name">Player 3</div>
+                <div class="player-health">
+                    <div class="player-health-fill"></div>
+                </div>
+                <div class="player-score">Score: 0 | HP: 100%</div>
+            </div>
+        </section>
+
+        <!-- 1. SETUP SCREEN -->
+        <section id="setup-screen" class="screen">
+            <div class="panel-card">
+                <h2 class="section-title">Battle Configuration</h2>
+                
+                <div class="config-group">
+                    <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(255, 255, 255, 0.04); padding: 10px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.08);">
+                        <label for="player-count-select" style="font-size:0.9rem; font-weight:700; color:#fff;">Game Mode:</label>
+                        <select id="player-count-select" class="select-type" style="width: auto; padding: 6px 14px; font-weight: 700; border-color: var(--primary-cyan);">
+                            <option value="3" selected>3-Player Battle Royale</option>
+                            <option value="2">2-Player Classic Duel</option>
+                        </select>
+                    </div>
+
+                    <div class="player-input-row" id="p1-config-row">
+                        <div class="player-avatar" style="background:#00e5ff; color:#000;">1</div>
+                        <input type="text" id="p1-name-input" class="input-text" value="Admiral Alex" placeholder="Player 1 Name">
+                        <select id="p1-type-select" class="select-type">
+                            <option value="human">Human (Pass)</option>
+                            <option value="ai-easy">AI (Easy)</option>
+                            <option value="ai-hard">AI (Hard)</option>
+                        </select>
+                    </div>
+
+                    <div class="player-input-row" id="p2-config-row">
+                        <div class="player-avatar" style="background:#ff9900; color:#000;">2</div>
+                        <input type="text" id="p2-name-input" class="input-text" value="Commander Ben" placeholder="Player 2 Name">
+                        <select id="p2-type-select" class="select-type">
+                            <option value="human">Human (Pass)</option>
+                            <option value="ai-easy">AI (Easy)</option>
+                            <option value="ai-hard">AI (Hard)</option>
+                        </select>
+                    </div>
+
+                    <div class="player-input-row" id="p3-config-row">
+                        <div class="player-avatar" style="background:#a855f7; color:#fff;">3</div>
+                        <input type="text" id="p3-name-input" class="input-text" value="Captain Charlie" placeholder="Player 3 Name">
+                        <select id="p3-type-select" class="select-type">
+                            <option value="human">Human (Pass)</option>
+                            <option value="ai-easy">AI (Easy)</option>
+                            <option value="ai-hard">AI (Hard)</option>
+                        </select>
+                    </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 8px;">
+                        <label for="grid-size-select" style="font-size:0.85rem; font-weight:600; color:#cbd5e1;">Ocean Grid Size:</label>
+                        <select id="grid-size-select" class="select-type" style="width: auto; padding: 6px 12px;">
+                            <option value="8" selected>8 x 8 (Mobile Fast)</option>
+                            <option value="10">10 x 10 (Standard)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button id="start-config-btn" class="btn-primary" style="margin-top: 16px;">
+                    Deploy Fleet Operations
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. PLACEMENT SCREEN -->
+        <section id="placement-screen" class="screen hidden">
+            <div class="panel-card">
+                <div class="placement-header">
+                    <h2 id="placement-player-title" class="section-title" style="justify-content: center;">Player 1 - Deploy Fleet</h2>
+                    <p class="placement-instruction">Tap Horizontal/Vertical below to change orientation, or tap placed ship to rotate it.</p>
+                </div>
+
+                <div class="placement-controls">
+                    <div class="orientation-toggle-group">
+                        <button id="orient-h-btn" class="btn-toggle active">Horizontal</button>
+                        <button id="orient-v-btn" class="btn-toggle">Vertical</button>
+                    </div>
+                    <button id="random-place-btn" class="btn-secondary">Random Place</button>
+                    <button id="reset-place-btn" class="btn-secondary">Reset</button>
+                </div>
+
+                <div id="ships-dock" class="ships-dock"></div>
+
+                <div class="grid-container">
+                    <div id="placement-grid" class="board-grid"></div>
+                </div>
+
+                <button id="confirm-place-btn" class="btn-primary" style="margin-top: 12px; display: none;">
+                    Confirm Fleet Ready
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. COMBAT SCREEN -->
+        <section id="combat-screen" class="screen hidden">
+            <div class="combat-area">
+                <div class="tactical-status-banner">
+                    <span id="active-player-banner">Player 1's Turn</span>
+                </div>
+
+                <!-- View Mode Selector: Target Opponents vs View My Fleet -->
+                <div class="view-mode-tabs" style="display: flex; gap: 8px; margin-bottom: 4px;">
+                    <button id="view-target-mode-btn" class="btn-secondary active-mode" style="flex:1;">Target Opponents</button>
+                    <button id="view-fleet-mode-btn" class="btn-secondary" style="flex:1;">View My Fleet</button>
+                </div>
+
+                <!-- Opponent Targeting Tabs -->
+                <div id="target-tabs" class="target-tabs"></div>
+
+                <!-- Main Grid Playground -->
+                <div class="grid-container">
+                    <div id="combat-grid" class="board-grid"></div>
+                </div>
+
+                <div id="tactical-status" style="font-size: 0.75rem; color: #94a3b8; text-align: center;"></div>
+
+                <!-- Battle Feed -->
+                <div id="battle-log" class="battle-log-card"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- PRIVACY PASS-AND-PLAY MODAL -->
+    <div id="privacy-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="privacy-badge">TURN PRIVACY</div>
+            <h2 class="modal-title">Hand Device To</h2>
+            <h1 id="next-player-name" style="color: var(--primary-cyan); font-size: 2rem;">Player 2</h1>
+            <p class="modal-subtitle">Ensure other players are looking away before revealing tactical ocean radar!</p>
+            <button id="privacy-ready-btn" class="btn-primary">
+                I'm Ready - Reveal Grid
+            </button>
+        </div>
+    </div>
+
+    <!-- GAME OVER MODAL -->
+    <div id="gameover-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <h2 class="modal-title">VICTORY ACHIEVED!</h2>
+            <h1 id="winner-name" style="color: var(--primary-green); font-size: 2.2rem;">Player 1</h1>
+            <p id="winner-score" class="modal-subtitle" style="font-size: 1.1rem; color: #cbd5e1;"></p>
+            <button id="play-again-btn" class="btn-primary">
+                Play Again
+            </button>
+        </div>
+    </div>
+
+    <script src="audio.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
